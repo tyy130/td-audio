@@ -19,6 +19,7 @@ import Catalog from "./Catalog";
 import { useAudio } from "../hooks/useAudio";
 import { DEFAULT_COVER } from "../constants";
 import { recordPlayback, sendVibe, TrackMetrics } from "../services/storage";
+import { trackRecordedPlay } from "../services/analytics";
 import { focusRing, formatTime, onCoverError, pad } from "./ui";
 
 interface PlayerProps {
@@ -302,7 +303,10 @@ const Player: React.FC<PlayerProps> = ({
     if (recordedForRef.current === currentTrackId) return;
     recordedForRef.current = currentTrackId;
     recordPlayback(currentTrackId)
-      .then((metrics) => onTrackMetrics(currentTrackId, metrics))
+      .then((metrics) => {
+        onTrackMetrics(currentTrackId, metrics);
+        trackRecordedPlay(currentTrackId);
+      })
       .catch((err) => {
         console.error("Failed to record play", err);
         // Let the next play attempt count it instead.
